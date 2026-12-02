@@ -12,7 +12,7 @@ import io.github.awidesky.liivQuizCrawler.Main;
 public class Tipistip {
 
 	private static final String listLink = "https://www.tipistip.com/bbs/board.php?bo_table=quiz&page=" ;
-	private static final String today = Main.getDate("[yyyy년 MM월 dd일]");
+	private static final String today = Main.getDate("(M월 d일)");
 	
 	public static String getClimateQuizAnswer() {
 		return getQuiz("기타퀴즈] 경기도 기후행동 기회소득 오늘의퀴즈");
@@ -102,7 +102,7 @@ public class Tipistip {
 			return null;
 		}
 		
-		Pattern pattern = Pattern.compile("정답 : (.*?)<.*");
+		Pattern pattern = Pattern.compile("id=\"tqz_answer\">(.*?)<");
 		for(int j = i; j < html.length; j++){
 				Matcher matcher = pattern.matcher(html[j]);
 				if(matcher.find()) {

@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -142,7 +141,7 @@ public class Main {
 		
 		String[] arr;
 		if(oneLiner[0] == null || oneLiner[1] == null) {
-			arr = find_quiz("쏠퀴즈", 7);
+			arr = find_quiz("쏠퀴즈 정답 " + today, 7);
 			if(arr != null) {
 				for (int i = 1; i < arr.length - 1; i++) {
 					if(arr[i].contains("퀴즈팡팡")) {
@@ -180,10 +179,10 @@ public class Main {
 				println();
 				oneLiner[2] = getFirstFromSuppliers(Tipistip::getKBPayQuizAnswer, Tstory::getKBPayQuizAnswer);
 				if (oneLiner[2] == null) {
-					arr = find_quiz("KB Pay 리브메이트 오늘의 퀴즈 정답 " + today.replace(" ", ""), 2);
+					arr = find_quiz("KB Pay 리브메이트 오늘의 퀴즈 정답 " + today, 1, Pattern.compile("정답은 '(.+?)'이다"));
 					if (arr != null) {
-						println(arr[0] + " : " + arr[1]);
-						oneLiner[2] = arr[1];
+						println("KB Pay 리브메이트 오늘의 퀴즈 : " + arr[0]);
+						oneLiner[2] = arr[0];
 					}
 				}
 			}
@@ -216,6 +215,9 @@ public class Main {
 	
 	private static final String newsList = "https://www.bntnews.co.kr/article/list/bnt005005000"; 
 	private static String[] find_quiz(String title, int n) {
+		return find_quiz(title, n, Pattern.compile("<strong>(.+?)</strong>|<b>(.+?)</b>"));
+	}
+	private static String[] find_quiz(String title, int n, Pattern pattern) {
 		try {
 			String[] html = HTML.getText(newsList);
 			debug("HTML for news list loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
@@ -226,10 +228,10 @@ public class Main {
 				return null;
 			}
 			printSurroundings(html, ii);
-			Pattern pattern = Pattern.compile("(/article/view/bnt\\d+)");
-			Matcher matcher = pattern.matcher(html[ii - 1]);
+			Pattern linkPattern = Pattern.compile("(/article/view/bnt\\d+)");
+			Matcher matcher = linkPattern.matcher(html[ii - 1]);
 			while (!matcher.find()) {
-				matcher = pattern.matcher(html[(--ii) - 1]);
+				matcher = linkPattern.matcher(html[(--ii) - 1]);
 			}
 			String sol = "https://www.bntnews.co.kr" + matcher.group(1);
 			debug("Found quiz link : " + sol);
@@ -248,7 +250,6 @@ public class Main {
 			println(matcher.group(1).replace("| bnt뉴스", "").strip() + " : " + sol);
 			
 			/* find quiz answer */
-			pattern = Pattern.compile("((<strong>(.+?)</strong>)|(<b>(.+?)</b>))");
 			int j = 0;
 			String[] ret = new String[n]; Arrays.fill(ret, "");
 			for(int i = 0; i < n;) {
@@ -262,7 +263,7 @@ public class Main {
 				if(!matcher.find()) continue;
 				
 				do {
-					ret[i] = Optional.ofNullable(matcher.group(3)).orElse(matcher.group(5)).strip();
+					ret[i] = (matcher.group(1) != null ? matcher.group(1) : matcher.group(2)).strip();
 					debug("ret[" + i + "] : " + ret[i]);
 					i++;
 				} while (matcher.find());
