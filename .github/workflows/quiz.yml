@@ -1,0 +1,65 @@
+name: Quiz
+
+on:
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: "--debug"
+        type: boolean
+        default: true
+      skipCSV:
+        description: "--skipCSV"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quiz
+  cancel-in-progress: false
+
+jobs:
+  quiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ hashFiles('pom.xml') }}
+          restore-keys: m2-
+
+      - name: Build
+        run: mvn -B -q -P '!jlink-if-not-exist' compile
+
+      - name: Run
+        run: |
+          set -o pipefail
+          ARGS=()
+          [ "${{ inputs.debug }}" = "true" ] && ARGS+=(--debug)
+          [ "${{ inputs.skipCSV }}" = "true" ] && ARGS+=(--skipCSV)
+          java -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dstdout.encoding=UTF-8 \
+            -cp target/classes io.github.awidesky.liivQuizCrawler.Main "${ARGS[@]}" | tee quiz.log
+
+      - name: Answer
+        if: always()
+        run: |
+          # last non-empty line of the output is the answer
+          LINE=$(awk 'NF { l = $0 } END { print l }' quiz.log 2>/dev/null || true)
+          if [ -z "$LINE" ]; then
+            echo "::error title=Answer::No output. Check the Run step log."
+            exit 0
+          fi
+          # annotation on top of the run page ('%' must be escaped in workflow commands)
+          echo "::notice title=Answer::${LINE//%/%25}"
+          # job summary below the annotations
+          {
+            echo '```'
+            echo "$LINE"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
