@@ -51,14 +51,15 @@ public class Tipistip {
 							if(m.find()) {
 								return m.group(1);
 							} else {
-								Main.println("Found " + title + " but not " + linkPattern);
+								Main.println("Found \"" + title + "\" but no link in : " + li);
 							}
 						}
 					}
-					Main.println("Cannot find title \"" + title + "\" from : " + li);
+					Main.debug("Cannot find title \"" + title + "\" from : " + li);
 					return null;
 				})
-				.filter(Objects::nonNull).findFirst().orElse(null); 
+				.filter(Objects::nonNull).findFirst().orElse(null);
+		if(link == null) Main.println("Cannot find \"" + title + "\" in " + listLink + "1~4");
 		String ret = null;
 		
 		
@@ -99,7 +100,7 @@ public class Tipistip {
 			if(tm.find()) break;
 		}
 		if(i == html.length) { //Failed
-			Main.println("Cannot find content " + startPattern);
+			Main.println("Cannot find content start in : " + link);
 			return null;
 		}
 		
@@ -112,7 +113,7 @@ public class Tipistip {
 				}
 		}
 		
-		Main.println("Cannot find content " + pattern + " after finding " + startPattern);
+		Main.println("Cannot find tqz_answer in : " + link);
 		for(int j = i; j < i + 5 && j < html.length; j++) {
 				Main.debug("[" + j + "] " + html[j]);
 				if(html[j].contains("본문 내용 끝")) break;

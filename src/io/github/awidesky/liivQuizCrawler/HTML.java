@@ -3,8 +3,7 @@ package io.github.awidesky.liivQuizCrawler;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLDecoder;
@@ -51,17 +50,15 @@ public class HTML {
 			conn.setConnectTimeout(10_000);
 			conn.setReadTimeout(10_000);
 		} catch (IOException e) {
-			StringWriter sw = new StringWriter();
-			e.printStackTrace(new PrintWriter(sw));
-			Main.println(sw.toString());
+			Main.println("Failed to fetch : " + url);
+			Main.printException(e);
 			return null;
 		}
 		try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), htmlCharset))) {
 			return f.apply(br.lines());
-		} catch (IOException e) {
-			StringWriter sw = new StringWriter();
-			e.printStackTrace(new PrintWriter(sw));
-			Main.println(sw.toString());
+		} catch (IOException | UncheckedIOException e) {
+			Main.println("Failed to fetch : " + url);
+			Main.printException(e);
 			return null;
 		}
 	}
