@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -44,9 +43,7 @@ public class Main {
 		Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
 			println();
 			println("Uncaught Exception thrown!!");
-			StringWriter sw = new StringWriter();
-			e.printStackTrace(new PrintWriter(sw));
-			println(sw.toString());
+			printException(e);
 		});
 
 		for(int i = 0; i < args.length; i++) {
@@ -135,8 +132,12 @@ public class Main {
 		println();
 		if(!skipCSV) {
 			println("Search CSV file that contains all quiz answers...");
-			Tstory.check_quiz_CSV(List.of("신한 슈퍼 SOL 출석 퀴즈", "신한 슈퍼SOL 야구/상식 쏠퀴즈", "KB Pay 오늘의 퀴즈", "하나원큐 축구Play 퀴즈HANA",
-					"KB 스타뱅킹 스타퀴즈", "기후행동 기회소득 오늘의 퀴즈"), oneLiner, 0);
+			try {
+				Tstory.check_quiz_CSV(List.of("신한 슈퍼 SOL 출석 퀴즈", "신한 슈퍼SOL 야구/상식 쏠퀴즈", "KB Pay 오늘의 퀴즈", "하나원큐 축구Play 퀴즈HANA",
+						"KB 스타뱅킹 스타퀴즈", "기후행동 기회소득 오늘의 퀴즈"), oneLiner, 0);
+			} catch (RuntimeException e) {
+				printException(e);
+			}
 			println();
 		}
 		
@@ -211,7 +212,21 @@ public class Main {
 	
 	@SafeVarargs
 	private static String getFirstFromSuppliers(Supplier<String>... supp) {
-		return Arrays.stream(supp).map(Supplier::get).filter(Objects::nonNull).findFirst().orElse(null);
+		for (Supplier<String> s : supp) {
+			try {
+				String r = s.get();
+				if (r != null) return r;
+			} catch (RuntimeException e) {
+				printException(e);
+			}
+		}
+		return null;
+	}
+
+	public static void printException(Throwable e) {
+		StringWriter sw = new StringWriter();
+		e.printStackTrace(new PrintWriter(sw));
+		println(sw.toString());
 	}
 	
 	private static final String newsList = "https://www.bntnews.co.kr/article/list/bnt005005000"; 
@@ -266,9 +281,7 @@ public class Main {
 			if(i < n) println("Cannot find pattern more than " + i + "(" + n + " expected): \"" + pattern.pattern() + "\" from " + title);
 			return ret;
 		} catch (Exception e) {
-			StringWriter sw = new StringWriter();
-			e.printStackTrace(new PrintWriter(sw));
-			println(sw.toString());
+			printException(e);
 			return null;
 		}
 	}

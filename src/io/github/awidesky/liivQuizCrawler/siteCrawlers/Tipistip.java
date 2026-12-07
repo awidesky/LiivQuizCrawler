@@ -89,6 +89,7 @@ public class Tipistip {
 	
 	private static String getQuizAnswer(String link) {
 		String[] html = HTML.getText(link);
+		if(html == null) return null;
 		Main.debug("HTML for quiz loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
 		
 		Pattern startPattern = Pattern.compile("\\Q<!-- 본문 내용 시작 { -->\\E");
