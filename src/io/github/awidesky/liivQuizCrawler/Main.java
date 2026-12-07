@@ -220,6 +220,7 @@ public class Main {
 	private static String[] find_quiz(String title, int n, Pattern pattern) {
 		try {
 			String[] html = HTML.getText(newsList);
+			if(html == null) return null;
 			debug("HTML for news list loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
 			
 			int ii = search(html, s -> s.contains(title));
@@ -237,6 +238,7 @@ public class Main {
 			debug("Found quiz link : " + sol);
 
 			html = HTML.getText(sol);
+			if(html == null) return null;
 			debug("HTML for quiz loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
 			/* find title */
 			Pattern titlePattern = Pattern.compile("<title>(.*?)</title>");
