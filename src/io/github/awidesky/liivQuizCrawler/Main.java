@@ -25,6 +25,7 @@ import java.util.stream.IntStream;
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
 
 import io.github.awidesky.liivQuizCrawler.siteCrawlers.Tipistip;
 import io.github.awidesky.liivQuizCrawler.siteCrawlers.Tstory;
@@ -82,7 +83,7 @@ public class Main {
 				JTextArea ja = new JTextArea();
 				ja.setEditable(false);
 				ja.setLineWrap(true);
-				out = s -> { ja.append(s); ja.setCaretPosition(ja.getText().length()); };
+				out = s -> SwingUtilities.invokeLater(() -> { ja.append(s); ja.setCaretPosition(ja.getDocument().getLength()); });
 				JScrollPane sp = new JScrollPane(ja, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 				f.add(sp, BorderLayout.CENTER);
 				f.setVisible(true);
@@ -172,7 +173,7 @@ public class Main {
 		}
 		
 		if(oneLiner[2] == null) {
-			int hour = Integer.parseInt(getDate("kk"));
+			int hour = Integer.parseInt(getDate("HH"));
 			if(hour < 10) {
 				println("Skip KBPay - Current time : " + hour + ", not 10AM yet!");
 			} else {
@@ -252,24 +253,17 @@ public class Main {
 			println(matcher.group(1).replace("| bnt뉴스", "").strip() + " : " + sol);
 			
 			/* find quiz answer */
-			int j = 0;
 			String[] ret = new String[n]; Arrays.fill(ret, "");
-			for(int i = 0; i < n;) {
-				try {
-					matcher = pattern.matcher(html[j++]);
-				} catch (ArrayIndexOutOfBoundsException e) {
-					println("Cannot find pattern more than " + i + "(" + n + "expected): \"" + pattern.pattern() + "\" from " + title);
-					//Arrays.stream(html).forEach(System.out::println);
-					break;
-				}
-				if(!matcher.find()) continue;
-				
-				do {
+			int i = 0;
+			for(int j = 0; j < html.length && i < n; j++) {
+				matcher = pattern.matcher(html[j]);
+				while (i < n && matcher.find()) {
 					ret[i] = (matcher.group(1) != null ? matcher.group(1) : matcher.group(2)).strip();
 					debug("ret[" + i + "] : " + ret[i]);
 					i++;
-				} while (matcher.find());
+				}
 			}
+			if(i < n) println("Cannot find pattern more than " + i + "(" + n + " expected): \"" + pattern.pattern() + "\" from " + title);
 			return ret;
 		} catch (Exception e) {
 			StringWriter sw = new StringWriter();

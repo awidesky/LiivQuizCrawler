@@ -60,7 +60,7 @@ public class Tstory {
 	public static void printAllItems() {
 		Main.println("All items found in " + listLink);
 		getQuizTitleMatchers(m -> true, m -> m.group() + "\n" + HTML.encodeURL(m.group(1)) + " : " + m.group(2))
-				.forEach(System.out::println);
+				.forEach(Main::println);
 		Main.println("List end");
 	}
 
