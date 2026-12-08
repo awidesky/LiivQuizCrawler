@@ -134,7 +134,7 @@ public class Main {
 			println("Search CSV file that contains all quiz answers...");
 			try {
 				Tstory.check_quiz_CSV(List.of("신한 슈퍼 SOL 출석 퀴즈", "신한 슈퍼SOL 야구/상식 쏠퀴즈", "KB Pay 오늘의 퀴즈", "하나원큐 축구Play 퀴즈HANA",
-						"KB 스타뱅킹 스타퀴즈", "기후행동 기회소득 오늘의 퀴즈"), oneLiner, 0);
+						"KB 스타뱅킹 스타퀴즈", "기후행동 기회소득 오늘의 퀴즈"), oneLiner);
 			} catch (RuntimeException e) {
 				printException(e);
 			}
@@ -301,15 +301,12 @@ public class Main {
 		for(int n = i; n < j; n++) println(arr[n]);
 	}
 	
-	private static final Map<String, String> escapes = Map.of("&nbsp;", " ", "&quot;", "\"", "&amp;", "&", "&lt;", "<", "&gt;", ">");
-	public static final Map<String, String>  numbers = Map.of("①", "1.", "②", "2.", "③", "3.", "④", "4.", "⑤", "5.");
+	private static final Map<String, String> numbers = Map.of("①", "1.", "②", "2.", "③", "3.", "④", "4.", "⑤", "5.");
 	public static String fixString(String str) {
 		if(str == null) return null;
 		
-		String ret = str.strip();
-		for(Entry<String, String> e : escapes.entrySet()) {
-			ret = ret.replace(e.getKey(), e.getValue());
-		}
+		String ret = str.strip().replace("&nbsp;", " ").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">")
+				.replace("&amp;", "&"); // last, so "&amp;lt;" stays "&lt;"
 		for(Entry<String, String> e : numbers.entrySet()) {
 			ret = ret.replace(e.getKey(), e.getValue());
 		}

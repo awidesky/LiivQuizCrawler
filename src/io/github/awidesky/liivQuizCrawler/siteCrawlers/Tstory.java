@@ -7,7 +7,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -51,7 +50,7 @@ public class Tstory {
 	
 	public static void printAllItems() {
 		Main.println("All items found in " + listLink);
-		getQuizTitleMatchers(m -> true, m -> m.group() + "\n" + HTML.encodeURL(m.group(1)) + " : " + m.group(2))
+		getQuizTitleMatchers(m -> true, m -> m.group() + "\n" + HTML.decodeURL(m.group(1)) + " : " + m.group(2))
 				.forEach(Main::println);
 		Main.println("List end");
 	}
@@ -85,9 +84,9 @@ public class Tstory {
 				else return null;
 			});
 			if(t != null) {
-				Main.println(t + " : " + HTML.encodeURL(link));
+				Main.println(t + " : " + HTML.decodeURL(link));
 			} else {
-				Main.println("Failed to load title for : " + HTML.encodeURL(link));
+				Main.println("Failed to load title for : " + HTML.decodeURL(link));
 			}
 			Main.debug("Raw url : " + link);
 			ret = getQuizAnswer(link, finder);
@@ -115,7 +114,7 @@ public class Tstory {
 	private static String articleAnswer(String[] html) {
 		if(!isArticleVerifiedToday(html)) return null;
 
-		/** id="dynamic-answer" element, falls back to JSON-LD acceptedAnswer in case the markup changes. */
+		// id="dynamic-answer" element, falls back to JSON-LD acceptedAnswer in case the markup changes.
 		String page = String.join("\n", html);
 		Matcher m = Pattern.compile("id=\"dynamic-answer\"[^>]*>\\s*(.*?)\\s*</(?:p|h3)>", Pattern.DOTALL).matcher(page);
 		if (m.find()) {
@@ -205,27 +204,19 @@ public class Tstory {
 		Main.println("Skip \"%s\" - verified_date is \"%s\", not today(%s)".formatted(columns.get(0), verified, todayStr));
 		return false;
 	}
-	public static void check_quiz_CSV(List<String> searchKeys, String[] out, int offset) {
-		AtomicReference<String> ref = new AtomicReference<>();
-		Stream.of("하나원큐 축구Play 퀴즈HANA", "KB 스타뱅킹 스타퀴즈", "SOL 출석 퀴즈", "신한 슈퍼 SOL 야구/상식 쏠퀴즈",
-						"KB Pay 오늘의 퀴즈", "기후행동 기회소득").map(title -> getQuiz(title, arr -> {
-					for (String line : arr) {
-						Matcher m = CSV_URL_PATTERN.matcher(line);
-						if (m.find()) {
-							ref.set(m.group(1));
-							Main.debug("Found csv file link : " + ref.get());
-							return "Visited and found quiz CSV file";
-						}
-					}
-					Main.println(CSV_URL_PATTERN.pattern() + " not found!");
-					return null;
-				})).filter(Objects::nonNull).findFirst();
-		quiz_fetch_csv_ALL(ref.get(), searchKeys, out, offset);
+	public static void check_quiz_CSV(List<String> searchKeys, String[] out) {
+		// every quiz article on this blog shares the same CSV
+		String csvUrl = getQuizTitleMatchers(m -> m.group(2).contains("퀴즈"), m -> m.group(1))
+				.map(HTML::getText).filter(Objects::nonNull).flatMap(Arrays::stream)
+				.map(CSV_URL_PATTERN::matcher).filter(Matcher::find).map(m -> m.group(1))
+				.findFirst().orElse(null);
+		Main.debug("Found csv file link : " + csvUrl);
+		quiz_fetch_csv_ALL(csvUrl, searchKeys, out);
 	}
-	private static boolean quiz_fetch_csv_ALL(String csvUrl, List<String> searchKeys, String[] out, int offset) {
+	private static void quiz_fetch_csv_ALL(String csvUrl, List<String> searchKeys, String[] out) {
 		if(csvUrl == null ) {
 			Main.println("csvUrl is null!");
-			return false;
+			return;
 		}
 		// searchKey - index mapping
 		Map<String, Integer> keyIndexMap = new HashMap<>();
@@ -234,7 +225,7 @@ public class Tstory {
 		}
 
 		String[] lines = HTML.getText(csvUrl);
-		if(lines == null) return false;
+		if(lines == null) return;
 		List<List<String>> parsedRows = parseCSV(String.join("\n", lines));
 
 		for (int i = 1; i < parsedRows.size(); i++) { // header skip
@@ -248,9 +239,8 @@ public class Tstory {
 
 			String answer = Main.fixString(row.get(2));
 			Main.println("Found %s : \"%s\"".formatted(question, answer));
-			out[index + offset] = (answer == null || answer.isEmpty()) ? null : answer;
+			out[index] = (answer == null || answer.isEmpty()) ? null : answer;
 		}
-		return true;
 	}
 	
 	private static List<List<String>> parseCSV(String csvText) {
