@@ -9,8 +9,6 @@ import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -20,12 +18,6 @@ public class HTML {
 	
 	public static String[] getText(String url) {
 		return openURLconnection(url, s -> s.toArray(String[]::new));
-	}
-	public static <T> Optional<T> getTextFilterFirstOptional(String url, Function<String, T> map) {
-		return openURLconnection(url, s -> s.map(map).filter(Objects::nonNull).findFirst());
-	}
-	public static <T> T getTextFilterFirst(String url, Function<String, T> map) {
-		return getTextFilterFirstOptional(url, map).orElse(null);
 	}
 	
 	public static String decodeURL(String link) {

@@ -1,6 +1,8 @@
 package io.github.awidesky.liivQuizCrawler.siteCrawlers;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +15,7 @@ public class Tipistip {
 
 	private static final String listLink = "https://www.tipistip.com/bbs/board.php?bo_table=quiz&page=" ;
 	private static final String today = Main.getDate("(M월 d일)");
+	private static final Map<String, String[]> listCache = new HashMap<>(); // list pages, reused across quizzes in one run
 	
 	public static String getClimateQuizAnswer() {
 		return getQuiz("기타퀴즈] 경기도 기후행동 기회소득 오늘의퀴즈");
@@ -37,7 +40,7 @@ public class Tipistip {
 		Pattern linkPattern = Pattern.compile(".*<a href=\\\"(.*?)\\\">.*");
 		String link = IntStream.range(1, 5).mapToObj(i -> listLink + i)
 				.map(li -> {
-					String arr[] = HTML.getText(li);
+					String arr[] = listCache.computeIfAbsent(li, HTML::getText);
 					if(arr == null) return null;
 					for(int i = 0; i < arr.length; i++) {
 						if(arr[i].contains(title)) {
@@ -61,12 +64,10 @@ public class Tipistip {
 		
 		
 		if(link != null) {
+			String[] html = HTML.getText(link);
+			if(html == null) return null;
 			Pattern p = Pattern.compile("<title>(.*?)</title>");
-			String t = HTML.getTextFilterFirst(link, s -> {
-				Matcher m = p.matcher(s);
-				if(m.find()) return m.group(1);
-				else return null;
-			});
+			String t = Arrays.stream(html).map(p::matcher).filter(Matcher::find).map(m -> m.group(1)).findFirst().orElse(null);
 			Main.println(t + " : " + HTML.decodeURL(link));
 			Main.debug("Raw url : " + link);
 			if(t == null) {
@@ -78,16 +79,14 @@ public class Tipistip {
 				Main.println("!!!Should contain : " + today);
 				return null;
 			}
-			ret = getQuizAnswer(link);
+			ret = getQuizAnswer(link, html);
 		}
 		Main.println(title + " : " + ret);
 		return Main.fixString(ret);
 		
 	}
 	
-	private static String getQuizAnswer(String link) {
-		String[] html = HTML.getText(link);
-		if(html == null) return null;
+	private static String getQuizAnswer(String link, String[] html) {
 		Main.debug("HTML for quiz loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
 		
 		Pattern startPattern = Pattern.compile("\\Q<!-- 본문 내용 시작 { -->\\E");

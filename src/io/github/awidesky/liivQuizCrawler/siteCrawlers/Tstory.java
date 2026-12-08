@@ -76,35 +76,23 @@ public class Tstory {
 				});
 		String ret = null;
 		
-		if(link != null) {
+		String[] html = link == null ? null : HTML.getText(link);
+		if(html != null) {
 			Pattern p = Pattern.compile("<title>(.*?)</title>");
-			String t = HTML.getTextFilterFirst(link, s -> {
-				Matcher m = p.matcher(s);
-				if(m.find()) return m.group(1);
-				else return null;
-			});
+			String t = Arrays.stream(html).map(p::matcher).filter(Matcher::find).map(m -> m.group(1)).findFirst().orElse(null);
 			if(t != null) {
 				Main.println(t + " : " + HTML.decodeURL(link));
 			} else {
 				Main.println("Failed to load title for : " + HTML.decodeURL(link));
 			}
 			Main.debug("Raw url : " + link);
-			ret = getQuizAnswer(link, finder);
+			Main.debug("HTML for quiz loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
+			ret = finder.apply(html);
 			if(ret != null) ret = ret.strip();
 		}
 		Main.println(title + " : " + ret);
 		return Main.fixString(ret);
 
-	}
-
-	private static String getQuizAnswer(String link, Function<String[], String> finder) {
-		String[] html = HTML.getText(link);
-		if(html == null) {
-			Main.println("Failed to load article : " + link);
-			return null;
-		}
-		Main.debug("HTML for quiz loaded, lines : " + html.length + ", approx bytes : " + Arrays.stream(html).parallel().mapToInt(s -> s.length() * 2).sum());
-		return finder.apply(html);
 	}
 
 	/**
