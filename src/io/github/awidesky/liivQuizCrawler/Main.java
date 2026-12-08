@@ -35,7 +35,7 @@ public class Main {
 	private static String[] oneLiner = new String[5]; // 6 with climate quiz
 	private static Consumer<String> out = s -> System.out.print(s);
 	
-	public static final String VERSION = "v2.6.7";
+	public static final String VERSION = "v2.7.0";
 	
 	public static void main(String[] args) {
 		boolean skipCSV = false;
