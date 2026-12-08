@@ -32,7 +32,7 @@ import io.github.awidesky.liivQuizCrawler.siteCrawlers.Tstory;
 public class Main {
 
 	private static boolean debug = false;
-	private static String[] oneLiner = new String[6];
+	private static String[] oneLiner = new String[5]; // 6 with climate quiz
 	private static Consumer<String> out = s -> System.out.print(s);
 	
 	public static final String VERSION = "v2.6.7";
@@ -134,7 +134,7 @@ public class Main {
 			println("Search CSV file that contains all quiz answers...");
 			try {
 				Tstory.check_quiz_CSV(List.of("신한 슈퍼 SOL 출석 퀴즈", "신한 슈퍼SOL 야구/상식 쏠퀴즈", "KB Pay 오늘의 퀴즈", "하나원큐 축구Play 퀴즈HANA",
-						"KB 스타뱅킹 스타퀴즈", "기후행동 기회소득 오늘의 퀴즈"), oneLiner);
+						"KB 스타뱅킹 스타퀴즈"), oneLiner);
 			} catch (RuntimeException e) {
 				printException(e);
 			}
@@ -200,13 +200,9 @@ public class Main {
 			oneLiner[4] = getFirstFromSuppliers(Tipistip::getKBQuizAnswer, Tstory::getKBQuizAnswer);
 		}
 
-		if(oneLiner[5] == null) {
-			println();
-			oneLiner[5] = getFirstFromSuppliers(Tipistip::getClimateQuizAnswer, Tstory::getClimateQuizAnswer);
-		}
 
 		println("\n");
-		printf("신한 \"%s\"  \"%s\"  리브 \"%s\"  하나 \"%s\"  KB \"%s\"  기후 \"%s\"", (Object[])oneLiner);
+		printf("신한 \"%s\"  \"%s\"  리브 \"%s\"  하나 \"%s\"  KB \"%s\"", (Object[])oneLiner);
 		println();
 	}
 	
