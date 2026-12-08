@@ -70,7 +70,7 @@ public class Tstory {
 	}
 	private static String getQuiz(String title, Function<String[], String> finder) {
 		String link = getQuizTitleMatchers(m -> m.group(2).contains(title), m -> m.group(1))
-				.filter(Objects::nonNull).findFirst().orElseGet(() -> {
+				.findFirst().orElseGet(() -> {
 					Main.println("Cannot find article \"" + title + "\" in " + listLink + "1~4");
 					return null;
 				});

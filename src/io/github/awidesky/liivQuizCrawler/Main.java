@@ -59,9 +59,7 @@ public class Main {
 					sc.close();
 				}
 				String[] text = HTML.getText(link);
-				if(text == null) {
-					println("Failed to fetch : " + link);
-				} else {
+				if(text != null) {
 					for (String s : text)
 						println(s);
 				}
@@ -72,19 +70,25 @@ public class Main {
 				break;
 				
 			case "--gui":
-				Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
-				JFrame f = new JFrame("LiivQuizCrawler " + VERSION);
-				f.setSize(1000, 600);
-				f.setLocation(dim.width/2-f.getSize().width/2, dim.height/2-f.getSize().height/2);
-				f.setLayout(new BorderLayout());
-				JTextArea ja = new JTextArea();
-				ja.setEditable(false);
-				ja.setLineWrap(true);
-				out = s -> SwingUtilities.invokeLater(() -> { ja.append(s); ja.setCaretPosition(ja.getDocument().getLength()); });
-				JScrollPane sp = new JScrollPane(ja, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-				f.add(sp, BorderLayout.CENTER);
-				f.setVisible(true);
-				f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+				try {
+					SwingUtilities.invokeAndWait(() -> { // build the window on the EDT, before anything is printed
+						Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
+						JFrame f = new JFrame("LiivQuizCrawler " + VERSION);
+						f.setSize(1000, 600);
+						f.setLocation(dim.width/2-f.getSize().width/2, dim.height/2-f.getSize().height/2);
+						f.setLayout(new BorderLayout());
+						JTextArea ja = new JTextArea();
+						ja.setEditable(false);
+						ja.setLineWrap(true);
+						out = s -> SwingUtilities.invokeLater(() -> { ja.append(s); ja.setCaretPosition(ja.getDocument().getLength()); });
+						JScrollPane sp = new JScrollPane(ja, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+						f.add(sp, BorderLayout.CENTER);
+						f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+						f.setVisible(true);
+					});
+				} catch (Exception e) {
+					printException(e);
+				}
 				break;
 
 			case "--skipCSV":
@@ -107,7 +111,7 @@ public class Main {
 				println(" If <url> is omitted, it will be requested interactively.");
 				println();
 				println(" --debug");
-				println(" Enable debug vebose output.");
+				println(" Enable debug verbose output.");
 				println();
 				println(" --gui");
 				println(" Start with GUI console window.");
