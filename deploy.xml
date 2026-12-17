@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- This script is used to use the application in my personal mac device. -->
+<!-- This script is used to use the application in my personal devices. -->
 <!-- It wouldn't be usefull for other people. -->
 <project default="create_run_jar" name="Create Runnable Jar for Project LiivQuizCrawler with Jar-in-Jar Loader">
     <!--this file was created by Eclipse Runnable JAR file Export Wizard-->
     <!--ANT 1.7 is required-->
     <!--define folder properties-->
     <property name="dir.buildfile" value="."/>
-    <property name="dir.jarfile" value="${user.home}/Test/bin"/>
+    <property name="dir.jarfile" value="${user.home}/Tools/bin"/>
     <target name="create_run_jar">
         <copy file="${dir.buildfile}/target/LiivQuizCrawler/livquiz.jar" todir="${dir.jarfile}" overwrite="true"/>
     </target>
